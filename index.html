@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Portfolio</title>
+  <style>
+    :root {
+      --bg: #070708;
+      --bg-2: #0d0d10;
+      --card: rgba(255,255,255,0.04);
+      --card-2: rgba(255,255,255,0.07);
+      --text: #f5f5f7;
+      --muted: #a1a1aa;
+      --red: #ff1f4a;
+      --red-2: #b1002d;
+      --line: rgba(255,255,255,0.09);
+      --shadow: 0 20px 80px rgba(255, 31, 74, 0.12);
+      --radius: 24px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at top, rgba(255,31,74,0.14), transparent 30%),
+        radial-gradient(circle at bottom right, rgba(177,0,45,0.12), transparent 32%),
+        linear-gradient(180deg, #050506, #09090b 52%, #050506);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    /* Canvas background */
+    #bgCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.9;
+    }
+
+    .noise {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.045;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='0 0 200 200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.65'/%3E%3C/svg%3E");
+    }
+
+    .wrapper {
+      position: relative;
+      z-index: 2;
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 24px 0 72px;
+    }
+
+    .nav {
+      position: sticky;
+      top: 18px;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 18px;
+      background: rgba(10, 10, 12, 0.62);
+      border: 1px solid rgba(255,255,255,0.08);
+      backdrop-filter: blur(18px);
+      border-radius: 999px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.35);
+      margin-bottom: 28px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--red), var(--red-2));
+      box-shadow: var(--shadow);
+      font-weight: 900;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 0.95rem;
+      transition: 0.25s ease;
+      position: relative;
+    }
+
+    .nav-links a::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: -6px;
+      width: 100%;
+      height: 2px;
+      background: linear-gradient(90deg, var(--red), transparent);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.25s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+    }
+
+    .nav-links a:hover::after {
+      transform: scaleX(1);
+    }
+
+    .hero {
+      min-height: calc(100vh - 120px);
+      display: grid;
+      grid-template-columns: 1.3fr 0.9fr;
+      gap: 28px;
+      align-items: center;
+      padding: 34px 0 26px;
+    }
+
+    .hero-copy {
+      animation: fadeUp 0.9s ease both;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 14px;
+      border: 1px solid rgba(255,255,255,0.09);
+      background: rgba(255,255,255,0.035);
+      border-radius: 999px;
+      color: #f3f3f4;
+      font-size: 0.9rem;
+      margin-bottom: 18px;
+    }
+
+    .eyebrow-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--red);
+      box-shadow: 0 0 0 0 rgba(255,31,74,0.6);
+      animation: pulse 1.8s infinite;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(3rem, 9vw, 6.6rem);
+      line-height: 0.92;
+      letter-spacing: -0.05em;
+      text-transform: uppercase;
+    }
+
+    .accent {
+      color: transparent;
+      background: linear-gradient(90deg, #fff, var(--red), #fff);
+      -webkit-background-clip: text;
+      background-clip: text;
+    }
+
+    .lead {
+      margin: 22px 0 0;
+      max-width: 60ch;
+      color: var(--muted);
+      font-size: 1.05rem;
+      line-height: 1.8;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 28px;
+    }
+
+    .btn {
+      position: relative;
+      isolation: isolate;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 15px 22px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.1);
+      text-decoration: none;
+      color: var(--text);
+      background: rgba(255,255,255,0.04);
+      transition: transform 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .btn.primary {
+      background: linear-gradient(135deg, var(--red), var(--red-2));
+      box-shadow: 0 14px 40px rgba(255, 31, 74, 0.28);
+      border-color: rgba(255, 31, 74, 0.35);
+    }
+
+    .btn::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, transparent, rgba(255,255,255,0.25), transparent);
+      transform: translateX(-120%);
+      transition: transform 0.55s ease;
+      z-index: -1;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px) scale(1.01);
+    }
+
+    .btn:hover::before {
+      transform: translateX(120%);
+    }
+
+    .hero-card {
+      position: relative;
+      min-height: 560px;
+      border-radius: 30px;
+      background:
+        radial-gradient(circle at top left, rgba(255,31,74,0.26), transparent 30%),
+        linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.03));
+      border: 1px solid rgba(255,255,255,0.09);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      transform-style: preserve-3d;
+      animation: floatIn 1s ease both;
+    }
+
+    .portrait-frame {
+      position: absolute;
+      inset: 20px;
+      border-radius: 24px;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: rgba(0,0,0,0.2);
+      overflow: hidden;
+    }
+
+    .portrait-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: grayscale(0.05) contrast(1.02) saturate(1.05);
+      transform: scale(1.02);
+    }
+
+    .floating-chip {
+      position: absolute;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: rgba(7,7,8,0.58);
+      border: 1px solid rgba(255,255,255,0.08);
+      backdrop-filter: blur(12px);
+      color: #fff;
+      font-size: 0.92rem;
+      box-shadow: 0 14px 30px rgba(0,0,0,0.35);
+      animation: drift 4.5s ease-in-out infinite;
+    }
+
+    .chip-1 { top: 30px; left: -10px; animation-delay: 0s; }
+    .chip-2 { bottom: 140px; right: -12px; animation-delay: 0.6s; }
+    .chip-3 { top: 140px; right: 18px; animation-delay: 1.2s; }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-top: 22px;
+    }
+
+    .stat {
+      padding: 18px;
+      border-radius: 20px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      backdrop-filter: blur(14px);
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 1.35rem;
+      margin-bottom: 6px;
+    }
+
+    .section {
+      padding: 90px 0 0;
+    }
+
+    .about-text a,
+    .about-text a:visited {
+    color: #ff4d6d;
+    text-decoration: none;
+    font-weight: 600;
+    }
+
+    .about-text a:hover {
+    color: #ffffff;
+    text-shadow:
+        0 0 5px #ff4d6d,
+        0 0 10px #ff4d6d,
+        0 0 20px #ff4d6d;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 26px;
+    }
+
+    .section h2 {
+      margin: 0;
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      letter-spacing: -0.04em;
+      line-height: 1;
+    }
+
+    .section p.sub {
+      margin: 0;
+      max-width: 58ch;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px;
+    }
+
+    .panel {
+      position: relative;
+      padding: 24px;
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.03));
+      border: 1px solid rgba(255,255,255,0.08);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.25);
+      overflow: hidden;
+    }
+
+    .panel::after {
+      content: "";
+      position: absolute;
+      inset: auto -20% -30% auto;
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,31,74,0.18), transparent 65%);
+      filter: blur(10px);
+      pointer-events: none;
+    }
+
+    .about-text {
+      color: #d8d8dc;
+      line-height: 1.9;
+      margin: 0 0 18px;
+    }
+
+    .skill-list {
+      display: grid;
+      gap: 14px;
+    }
+
+    .skill {
+      display: grid;
+      gap: 8px;
+    }
+
+    .skill-top {
+      display: flex;
+      justify-content: space-between;
+      color: #ececf0;
+      font-size: 0.96rem;
+    }
+
+    .bar {
+      height: 12px;
+      background: rgba(255,255,255,0.06);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .bar > span {
+      display: block;
+      height: 100%;
+      width: var(--w);
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--red), #ff6b86);
+      box-shadow: 0 0 20px rgba(255,31,74,0.35);
+      transform-origin: left;
+      transform: scaleX(0);
+      transition: transform 1.2s cubic-bezier(.2,.7,.2,1);
+    }
+
+    .bar.animate > span { transform: scaleX(1); }
+
+    .project-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .project-card {
+      min-height: 280px;
+      padding: 22px;
+      border-radius: 26px;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.07), rgba(255,255,255,0.03)),
+        radial-gradient(circle at top right, rgba(255,31,74,0.18), transparent 30%);
+      border: 1px solid rgba(255,255,255,0.08);
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.35s ease, border-color 0.35s ease;
+    }
+
+    .project-card:hover {
+      transform: translateY(-8px);
+      border-color: rgba(255,31,74,0.25);
+    }
+
+    .project-card::before {
+      content: "";
+      position: absolute;
+      inset: auto -15% -20% auto;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,31,74,0.15), transparent 70%);
+      transition: transform 0.5s ease;
+    }
+
+    .project-card:hover::before {
+      transform: scale(1.12);
+    }
+
+    .project-tag {
+      display: inline-flex;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255,31,74,0.12);
+      color: #ff97aa;
+      border: 1px solid rgba(255,31,74,0.16);
+      font-size: 0.82rem;
+      margin-bottom: 14px;
+    }
+
+    .project-card h3 {
+      margin: 0 0 10px;
+      font-size: 1.35rem;
+    }
+
+    .project-card p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.75;
+    }
+
+    .timeline {
+      display: grid;
+      gap: 16px;
+    }
+
+    .timeline-item {
+      display: grid;
+      grid-template-columns: 120px 1fr;
+      gap: 18px;
+      padding: 18px 20px;
+      border-radius: 20px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.07);
+    }
+
+    .timeline-item .year {
+      color: #ff97aa;
+      font-weight: 700;
+    }
+
+    .timeline-item p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 0.95fr 1.05fr;
+      gap: 22px;
+    }
+
+    .contact-form {
+      display: grid;
+      gap: 14px;
+    }
+
+    .field {
+      display: grid;
+      gap: 8px;
+    }
+
+    .field label {
+      font-size: 0.93rem;
+      color: #e8e8eb;
+    }
+
+    .field input,
+    .field textarea {
+      width: 100%;
+      padding: 15px 16px;
+      color: var(--text);
+      background: rgba(0,0,0,0.28);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 16px;
+      outline: none;
+      resize: vertical;
+      transition: border-color 0.25s ease, transform 0.25s ease;
+    }
+
+    .field input:focus,
+    .field textarea:focus {
+      border-color: rgba(255,31,74,0.45);
+      transform: translateY(-1px);
+    }
+
+    footer {
+      padding: 38px 0 18px;
+      color: var(--muted);
+      text-align: center;
+      font-size: 0.95rem;
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes floatIn {
+      from { opacity: 0; transform: translateY(30px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes drift {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(255,31,74,0.55); }
+      70% { box-shadow: 0 0 0 12px rgba(255,31,74,0); }
+      100% { box-shadow: 0 0 0 0 rgba(255,31,74,0); }
+    }
+
+    @media (max-width: 980px) {
+      .hero, .grid-2, .project-grid, .contact-grid { grid-template-columns: 1fr; }
+      .hero { min-height: auto; padding-top: 10px; }
+      .hero-card { min-height: 500px; }
+      .stats { grid-template-columns: 1fr; }
+      .section-head { align-items: start; flex-direction: column; }
+      .timeline-item { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .wrapper { width: min(100% - 20px, 1180px); }
+      .nav { border-radius: 24px; flex-direction: column; align-items: start; }
+      .nav-links { gap: 12px; }
+      h1 { font-size: clamp(2.6rem, 15vw, 4.5rem); }
+      .hero-card { min-height: 420px; }
+      .panel, .project-card, .timeline-item { padding: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bgCanvas"></canvas>
+  <div class="noise"></div>
+
+  <div class="wrapper">
+    <nav class="nav reveal">
+      <a class="brand" href="#home">
+        <span class="brand-badge">P</span>
+        <span>Prince Goswami</span>
+      </a>
+      <div class="nav-links">
+        <a href="#about">About</a>
+        <a href="#skills">Skills</a>
+        <a href="#projects">Projects</a>
+        <a href="#experience">Experience</a>
+        <a href="#contact">Contact</a>
+      </div>
+    </nav>
+
+    <section class="hero" id="home">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="eyebrow-dot"></span> Available for freelance & internship roles</div>
+        <h1>Ethical <span class="accent">Hacker</span><br />& Web Designer</h1>
+        <p class="lead">
+          Passionate about Ethical Hacking, Cybersecurity, and Modern Web Development, I create visually striking websites with a strong focus on performance, user experience, and security. My goal is to bridge the gap between innovative design and secure digital infrastructure.
+        </p>
+        <div class="hero-actions">
+          <a class="btn primary magnetic" href="#projects">View Work</a>
+          <a class="btn magnetic" href="#contact">Hire Me</a>
+        </div>
+        <div class="stats reveal" style="margin-top:30px;">
+          <div class="stat">
+            <strong>20+</strong>
+            <span>Projects Built</span>
+          </div>
+          <div class="stat">
+            <strong>5+</strong>
+            <span>CTFs & Security Labs</span>
+          </div>
+          <div class="stat">
+            <strong>10+</strong>
+            <span>Web Applications</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-card reveal" id="tiltCard">
+        <div class="portrait-frame">
+          <!-- Replace this image with your own photo -->
+          <img src="image/profile.jpg" alt="Portfolio portrait" />
+        </div>
+        <div class="floating-chip chip-1">OWASP Top 10 / Bug Bounty</div>
+        <div class="floating-chip chip-2">Responsive Design</div>
+        <div class="floating-chip chip-3">Fast & Secure</div>
+      </div>
+    </section>
+
+    <section class="section" id="about">
+      <div class="section-head reveal">
+        <div>
+          <h2>About Me</h2>
+          <p class="sub">Cybersecurity Enthusiast • Web Developer • Lifelong Learner</p>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="panel reveal">
+          <p class="about-text">
+            I am a passionate Cybersecurity Enthusiast and Web Developer focused on building secure, responsive, and high-performance web applications.
+
+My interests include Web Security, Ethical Hacking, Vulnerability Assessment, and Modern Web Development. I enjoy creating secure digital experiences while continuously exploring new technologies and cybersecurity practices.
+
+Currently, I am developing hands-on projects, participating in security labs, and improving my skills in penetration testing and full-stack development.
+          </p>
+        </div>
+        <div class="panel reveal">
+          <div class="skill-list">
+            <div class="skill">
+              <div class="skill-top"><span>Frontend & Backend</span><span>95%</span></div>
+              <div class="bar"><span style="--w:95%"></span></div>
+            </div>
+            <div class="skill">
+              <div class="skill-top"><span>Networking Concepts</span><span>90%</span></div>
+              <div class="bar"><span style="--w:90%"></span></div>
+            </div>
+            <div class="skill">
+              <div class="skill-top"><span>Web Security</span><span>92%</span></div>
+              <div class="bar"><span style="--w:92%"></span></div>
+            </div>
+            <div class="skill">
+              <div class="skill-top"><span>Pentration Testing</span><span>88%</span></div>
+              <div class="bar"><span style="--w:88%"></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="skills">
+      <div class="section-head reveal">
+        <div>
+          <h2>Skills</h2>
+          <p class="sub">Technical skills, tools, and technologies I use to build secure and modern digital solutions.</p>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="panel reveal">
+          <h3 style="margin-top:0;">Development Skills</h3>
+          <p class="about-text">HTML5, CSS3, JavaScript, Responsive Design, API Integration, Git & GitHub, React.js, MongoDB, Django, Performance Optimization.</p>
+          <div class="hero-actions">
+            <span class="btn" style="cursor:default;">Innovation</span>
+            <span class="btn" style="cursor:default;">Creativity</span>
+            <span class="btn" style="cursor:default;">Automation</span>
+            <span class="btn" style="cursor:default;">Scalability</span>
+          </div>
+        </div>
+        <div class="panel reveal">
+          <h3 style="margin-top:0;">Security Skills</h3>
+          <p class="about-text">Network Security, Vulnerability Assessment, OWASP Top 10, Linux Administration, Ethical Hacking Fundamentals, Security Testing.</p>
+          <div class="hero-actions">
+            <span class="btn" style="cursor:default;">Recon</span>
+            <span class="btn" style="cursor:default;">Exploitation</span>
+            <span class="btn" style="cursor:default;">Defense</span>
+            <span class="btn" style="cursor:default;">Monitoring</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="projects">
+      <div class="section-head reveal">
+        <div>
+          <h2>Projects</h2>
+          <p class="sub">Featured projects in Cybersecurity & Web Development.</p>
+        </div>
+      </div>
+      <div class="project-grid">
+        <article class="project-card reveal">
+          <span class="project-tag">Cybersecurity</span>
+          <h3>Attack Source Tracker</h3>
+          <p>A cybersecurity dashboard that analyzes logs, tracks attack origins, visualizes IP locations, and provides real-time security insights.</p>
+        </article>
+        <article class="project-card reveal">
+          <span class="project-tag">Web Application</span>
+          <h3>Advanced Portfolio Website</h3>
+          <p>A modern portfolio built with HTML, CSS, and JavaScript featuring advanced animations, interactive UI, and a premium red-black theme.</p>
+        </article>
+        <article class="project-card reveal">
+          <span class="project-tag">Security Tool</span>
+          <h3>Port Scanner</h3>
+          <p>A custom network scanning tool that identifies open ports, analyzes services, and helps assess network exposure.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="experience">
+      <div class="section-head reveal">
+        <div>
+          <h2>Experience</h2>
+          <p class="sub">A timeline to show my internships or achievements.</p>
+        </div>
+      </div>
+      <div class="timeline">
+        <div class="timeline-item reveal">
+          <div class="year">2025</div>
+          <div>
+            <strong>Future Interns | Cybersecurity Intern</strong>
+            <p>Worked on cybersecurity fundamentals, security assessments, vulnerability analysis, and hands-on security-related tasks in a professional environment.</p>
+          </div>
+        </div>
+        <div class="timeline-item reveal">
+          <div class="year">2025</div>
+          <div>
+            <strong>SaiKet Systems | Web Development Intern</strong>
+            <p>Built responsive web applications using HTML, CSS, and JavaScript while gaining practical experience in modern web development workflows.</p>
+          </div>
+        </div>
+        <div class="timeline-item reveal">
+          <div class="year">2025</div>
+          <div>
+            <strong>Elevate Labs | Cybersecurity Intern</strong>
+            <p>Explored cybersecurity tools, security concepts, threat analysis, and real-world security practices through project-based learning.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="contact">
+      <div class="section-head reveal">
+        <div>
+          <h2>Contact</h2>
+          <p class="sub">Turning ideas into secure and innovative digital experiences.</p>
+        </div>
+      </div>
+      <div class="contact-grid">
+        <div class="panel reveal">
+    <h3 style="margin-top:0;">Get in Touch</h3>
+
+    <p class="about-text">
+        Focused on securing the web and crafting modern digital experiences.
+        Open to opportunities in Cybersecurity, Ethical Hacking, and Web Development.
+    </p>
+
+    <p class="about-text">
+        📧 Email:
+        <a href="mailto:prince050305@gmail.com">
+            prince050305@gmail.com
+        </a>
+
+        <br><br>
+
+        💼 LinkedIn:
+        <a href="https://linkedin.com/in/prince-goswami-265306362" target="_blank">
+            Prince Goswami
+        </a>
+
+        <br><br>
+
+        💻 GitHub:
+        <a href="https://github.com/secrecy05" target="_blank">
+            github.com/secrecy05
+        </a>
+
+        <br><br>
+
+        📷 Instagram:
+        <a href="https://instagram.com/goswami._.05" target="_blank">
+            @goswami_.05
+        </a>
+    </p>
+</div>
+
+<div class="panel reveal">
+    <form class="contact-form">
+
+        <div class="field">
+            <label for="name">Name</label>
+            <input id="name" type="text" placeholder="Enter your name" required />
+        </div>
+
+        <div class="field">
+            <label for="email">Email</label>
+            <input id="email" type="email" placeholder="Enter your email" required />
+        </div>
+
+        <div class="field">
+            <label for="message">Message</label>
+            <textarea id="message" rows="5"
+                placeholder="Tell me about your project, opportunity, or collaboration..."
+                required></textarea>
+        </div>
+
+        <button class="btn primary magnetic" type="submit">
+            Send Message
+        </button>
+    </form>
+</div>
+      </div>
+    </section>
+
+    <footer class="reveal">
+      Prince Goswami © 2026 • Built with Passion & Precision
+    </footer>
+  </div>
+
+  <script>
+    // Reveal on scroll
+    const reveals = document.querySelectorAll('.reveal');
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) entry.target.classList.add('visible');
+      });
+    }, { threshold: 0.12 });
+    reveals.forEach(el => revealObserver.observe(el));
+
+    // Animate skill bars when they enter the viewport
+    const bars = document.querySelectorAll('.bar');
+    const barObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) entry.target.classList.add('animate');
+      });
+    }, { threshold: 0.35 });
+    bars.forEach(bar => barObserver.observe(bar));
+
+    // Magnetic buttons
+    // Magnetic buttons
+document.querySelectorAll('.magnetic').forEach(el => {
+
+    el.addEventListener('mousemove', (e) => {
+
+        const r = el.getBoundingClientRect();
+
+        const x = e.clientX - r.left - r.width / 2;
+        const y = e.clientY - r.top - r.height / 2;
+
+        el.style.transform =
+            `translate(${x * 0.12}px, ${y * 0.12}px) scale(1.02)`;
+
+    });
+
+    el.addEventListener('mouseleave', () => {
+
+        el.style.transform = '';
+
+    });
+
+});
+
+// Contact Form Handler
+window.addEventListener("DOMContentLoaded", () => {
+
+    const form = document.querySelector(".contact-form");
+
+    if (!form) {
+        console.error("Contact form not found!");
+        return;
+    }
+
+    form.addEventListener("submit", async (e) => {
+
+        e.preventDefault();
+
+        const data = {
+            name: document.getElementById("name").value.trim(),
+            email: document.getElementById("email").value.trim(),
+            message: document.getElementById("message").value.trim()
+        };
+
+        if (!data.name || !data.email || !data.message) {
+            alert("Please fill all fields.");
+            return;
+        }
+
+        try {
+
+            const response = await fetch("http://localhost:5000/contact", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(data)
+            });
+
+            const result = await response.json();
+
+            if (response.ok) {
+                alert(result.message || "Message sent successfully!");
+                form.reset();
+            } else {
+                alert("Something went wrong.");
+            }
+
+        } catch (error) {
+
+            console.error("Contact Form Error:", error);
+
+            alert("Could not connect to backend server. Make sure server.js is running.");
+
+        }
+
+    });
+
+});
+
+    // Tilt effect for hero card
+    const tiltCard = document.getElementById('tiltCard');
+    tiltCard.addEventListener('mousemove', (e) => {
+      const rect = tiltCard.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width - 0.5;
+      const y = (e.clientY - rect.top) / rect.height - 0.5;
+      tiltCard.style.transform = `perspective(1200px) rotateY(${x * 8}deg) rotateX(${-y * 8}deg) translateY(-4px)`;
+    });
+    tiltCard.addEventListener('mouseleave', () => {
+      tiltCard.style.transform = '';
+    });
+
+    // Animated particle canvas
+    const canvas = document.getElementById('bgCanvas');
+    const ctx = canvas.getContext('2d');
+    let w, h, particles;
+
+    function resize() {
+      w = canvas.width = window.innerWidth * devicePixelRatio;
+      h = canvas.height = window.innerHeight * devicePixelRatio;
+      canvas.style.width = window.innerWidth + 'px';
+      canvas.style.height = window.innerHeight + 'px';
+      particles = Array.from({ length: Math.min(90, Math.floor(window.innerWidth / 18)) }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: (Math.random() * 2.2 + 0.6) * devicePixelRatio,
+        vx: (Math.random() - 0.5) * 0.3 * devicePixelRatio,
+        vy: (Math.random() - 0.5) * 0.3 * devicePixelRatio
+      }));
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, w, h);
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.x < 0 || p.x > w) p.vx *= -1;
+        if (p.y < 0 || p.y > h) p.vy *= -1;
+
+        ctx.beginPath();
+        ctx.fillStyle = 'rgba(255,31,74,0.55)';
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      for (let i = 0; i < particles.length; i++) {
+        for (let j = i + 1; j < particles.length; j++) {
+          const a = particles[i], b = particles[j];
+          const dx = a.x - b.x, dy = a.y - b.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 160 * devicePixelRatio) {
+            ctx.strokeStyle = `rgba(255,31,74,${0.11 * (1 - dist / (160 * devicePixelRatio))})`;
+            ctx.lineWidth = 1 * devicePixelRatio;
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.stroke();
+          }
+        }
+      }
+      requestAnimationFrame(draw);
+    }
+
+    window.addEventListener('resize', resize);
+    resize();
+    draw();
+  </script>
+</body>
+</html>
